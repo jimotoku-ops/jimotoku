@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="theme-color" content="#1f3a5f">
+  <meta name="description" content="地域店舗で使えるクーポンをLINEで受け取れます。">
+  <title>ジモトク</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- ヘッダー -->
+  <header class="app-header">
+    <div class="app-header__inner">
+      <h1 class="app-title">ジモトク</h1>
+      <span class="area-badge">対象エリア：岩手県</span>
+    </div>
+  </header>
+
+  <main id="main" class="container">
+    <!-- 絞り込み -->
+    <section id="filterBar" class="filters" hidden aria-label="絞り込み">
+      <label class="filter">
+        <span class="filter__label">エリア</span>
+        <select id="areaFilter" class="filter__select">
+          <option value="">すべて</option>
+        </select>
+      </label>
+      <label class="filter">
+        <span class="filter__label">ジャンル</span>
+        <select id="genreFilter" class="filter__select">
+          <option value="">すべて</option>
+        </select>
+      </label>
+    </section>
+
+    <!-- 店舗優先表示エリア -->
+    <section id="prioritySection" class="section section--priority" hidden>
+      <h2 class="section__title">この店舗のおすすめクーポン</h2>
+      <div id="priorityList" class="card-list"></div>
+    </section>
+
+    <!-- クーポン一覧 -->
+    <section id="listSection" class="section" hidden>
+      <h2 id="listTitle" class="section__title">クーポン一覧</h2>
+      <div id="couponList" class="card-list"></div>
+      <p id="emptyMessage" class="empty" hidden></p>
+    </section>
+
+    <!-- エラー表示 -->
+    <section id="errorView" class="error-view" hidden role="alert">
+      <div class="error-view__icon" aria-hidden="true">!</div>
+      <h2 id="errorTitle" class="error-view__title"></h2>
+      <p id="errorText" class="error-view__text"></p>
+      <button id="retryButton" type="button" class="btn btn--primary">再試行</button>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <p>本サービスはLINEの匿名IDのみを利用します。表示名・プロフィール画像などの個人情報は取得・保存しません。</p>
+  </footer>
+
+  <!-- クーポン詳細モーダル -->
+  <div id="detailModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div class="modal__backdrop" data-close></div>
+    <div class="modal__panel">
+      <p id="detailShop" class="modal__shop"></p>
+      <div class="card__meta">
+        <span id="detailArea" class="chip"></span>
+        <span id="detailGenre" class="chip chip--genre"></span>
+      </div>
+      <h2 id="detailTitle" class="modal__title"></h2>
+      <dl class="info-list">
+        <dt>割引内容・特典</dt>
+        <dd id="detailBenefit"></dd>
+        <dt>利用条件・注意事項</dt>
+        <dd id="detailConditions"></dd>
+        <dt>有効期限</dt>
+        <dd id="detailExpires"></dd>
+      </dl>
+      <a id="detailInstagram" class="insta-link" target="_blank" rel="noopener noreferrer" hidden>店舗Instagramを見る</a>
+      <div class="modal__actions">
+        <button id="detailUseButton" type="button" class="btn btn--primary btn--block">このクーポンを使う</button>
+        <button type="button" class="btn btn--ghost btn--block" data-close>一覧に戻る</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 利用確認モーダル -->
+  <div id="confirmModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal__backdrop" data-close></div>
+    <div class="modal__panel">
+      <p class="modal__eyebrow">クーポンの利用確認</p>
+      <h2 id="confirmTitle" class="modal__title"></h2>
+      <dl class="info-list">
+        <dt>店舗名</dt>
+        <dd id="confirmShop"></dd>
+        <dt>割引内容・特典</dt>
+        <dd id="confirmBenefit"></dd>
+        <dt>利用条件・注意事項</dt>
+        <dd id="confirmConditions"></dd>
+      </dl>
+      <p class="notice">利用を確定すると、店舗スタッフへ提示する画面が表示されます。店舗スタッフの前で操作してください。</p>
+      <div class="modal__actions">
+        <button id="confirmButton" type="button" class="btn btn--accent btn--block">利用を確定する</button>
+        <button type="button" class="btn btn--ghost btn--block" data-close>キャンセル</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- メッセージ（エラー等）モーダル -->
+  <div id="messageModal" class="modal modal--message" hidden role="alertdialog" aria-modal="true" aria-labelledby="messageTitle">
+    <div class="modal__backdrop"></div>
+    <div class="modal__panel">
+      <h2 id="messageTitle" class="modal__title"></h2>
+      <p id="messageText" class="modal__text"></p>
+      <div id="messageActions" class="modal__actions"></div>
+    </div>
+  </div>
+
+  <!-- 使用済み画面（店舗スタッフ提示用） -->
+  <section id="usedScreen" class="used" hidden aria-labelledby="usedStamp">
+    <div class="used__band" aria-hidden="true"></div>
+    <div class="used__inner">
+      <p id="usedStamp" class="used__stamp">使用済み</p>
+      <p id="usedNow" class="used__now">----年--月--日 --:--:--</p>
+
+      <svg id="clock" class="clock" viewBox="0 0 200 200" role="img" aria-label="現在時刻のアナログ時計">
+        <circle class="clock__face" cx="100" cy="100" r="96"></circle>
+        <g id="clockTicks"></g>
+        <line id="hourHand" class="clock__hour" x1="100" y1="100" x2="100" y2="56"></line>
+        <line id="minuteHand" class="clock__minute" x1="100" y1="100" x2="100" y2="28"></line>
+        <g id="secondHand">
+          <line class="clock__second" x1="100" y1="120" x2="100" y2="16"></line>
+          <circle class="clock__second-tip" cx="100" cy="16" r="4"></circle>
+        </g>
+        <circle class="clock__pin" cx="100" cy="100" r="6"></circle>
+      </svg>
+
+      <p class="used__guide">店舗スタッフにこの画面をご提示ください</p>
+
+      <dl class="used__info">
+        <dt>店舗名</dt>
+        <dd id="usedShop"></dd>
+        <dt>クーポン</dt>
+        <dd id="usedCoupon"></dd>
+        <dt>特典内容</dt>
+        <dd id="usedBenefit"></dd>
+        <dt>利用日時</dt>
+        <dd id="usedAt" class="used__at"></dd>
+        <dt>ログID</dt>
+        <dd id="usedLogId" class="mono"></dd>
+      </dl>
+
+      <p id="usedElapsed" class="used__elapsed"></p>
+      <p class="used__staff-note">スタッフの方へ：秒針が動いていること、利用日時が直前であることをご確認ください。</p>
+
+      <button id="usedCloseButton" type="button" class="btn btn--ghost">一覧に戻る</button>
+    </div>
+  </section>
+
+  <!-- ローディング -->
+  <div id="loading" class="loading" hidden aria-live="polite">
+    <div class="loading__spinner" aria-hidden="true"></div>
+    <p id="loadingText" class="loading__text">読み込み中…</p>
+  </div>
+
+  <!-- LIFF SDK -->
+  <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
