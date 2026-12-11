@@ -4,19 +4,63 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="format-detection" content="telephone=no">
-  <meta name="theme-color" content="#1f3a5f">
-  <meta name="description" content="地域店舗で使えるクーポンをLINEで受け取れます。">
-  <title>ジモトク</title>
+  <meta name="theme-color" content="#1e4a3b">
+  <meta name="description" content="ジモトがトクして、テモトが＋になる。岩手県内の地元のお店で使えるクーポンをLINEで受け取れます。">
+  <title>ジモトク｜ジモトがトクして、テモトが＋になる</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <!-- ヘッダー -->
   <header class="app-header">
     <div class="app-header__inner">
-      <h1 class="app-title">ジモトク</h1>
+      <h1 class="app-title">
+        <span class="logo-mark" aria-hidden="true">＋</span>
+        <span class="app-title__text">ジモトク</span>
+      </h1>
       <span class="area-badge">対象エリア：岩手県</span>
     </div>
   </header>
+
+  <!-- ヒーロー（装飾・導入） -->
+  <section class="hero" aria-labelledby="heroCatch">
+    <div class="hero__inner">
+      <div class="hero__copy">
+        <p class="hero__eyebrow">地元のお店の、おトク券</p>
+        <h2 id="heroCatch" class="hero__catch" aria-label="ジモトがトクして、テモトがプラスになる">
+          <span class="hero__line">ジモトが<em class="hero__toku">トク</em>して、</span>
+          <span class="hero__line">テモトが<span class="hero__plus" aria-hidden="true">＋</span>になる</span>
+        </h2>
+        <p class="hero__lead">
+          いつものお店で、ちょっといいことを。<br>
+          浮いたぶんは<strong>あなたの手元にプラスで残ります</strong>。
+        </p>
+
+        <ol class="steps" aria-label="使い方">
+          <li><span class="steps__num">01</span><b>えらぶ</b><small>地元のお店の<br>クーポンを</small></li>
+          <li><span class="steps__num">02</span><b>みせる</b><small>お店の人に<br>画面を提示</small></li>
+          <li><span class="steps__num">03</span><b>＋になる</b><small>浮いたぶんが<br>テモトに</small></li>
+        </ol>
+
+        <a class="hero__cta" href="#main">クーポンをみる</a>
+        <p class="hero__note">使うときは、LINEでログインするだけ。</p>
+      </div>
+
+      <div class="hero__visual" aria-hidden="true">
+        <div class="hero-ticket">
+          <div class="hero-ticket__stub">＋</div>
+          <div class="hero-ticket__body">
+            <p class="hero-ticket__label">ジモトク券</p>
+            <p class="hero-ticket__value">おトク<span>＋</span></p>
+            <p class="hero-ticket__meta">No.0001　地元のお店で使えます</p>
+          </div>
+        </div>
+        <span class="hero-stamp">テモトに<b>＋</b></span>
+      </div>
+    </div>
+  </section>
 
   <main id="main" class="container">
     <!-- 絞り込み -->
@@ -58,7 +102,9 @@
   </main>
 
   <footer class="app-footer">
-    <p>本サービスはLINEの匿名IDのみを利用します。表示名・プロフィール画像などの個人情報は取得・保存しません。</p>
+    <p class="app-footer__brand"><span class="logo-mark logo-mark--sm" aria-hidden="true">＋</span>ジモトク</p>
+    <p class="app-footer__tagline">ジモトがトクして、テモトが＋になる</p>
+    <p class="app-footer__note">本サービスはLINEの匿名IDのみを利用します。表示名・プロフィール画像などの個人情報は取得・保存しません。</p>
   </footer>
 
   <!-- クーポン詳細モーダル -->
