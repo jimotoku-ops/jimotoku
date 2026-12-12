@@ -319,7 +319,7 @@ function render() {
     dom.listSection.hidden = false;
   }
 
-  dom.filterBar.hidden = state.coupons.length === 0;
+  dom.filterBar.hidden = false;
   dom.errorView.hidden = true;
 }
 
