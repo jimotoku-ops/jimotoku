@@ -107,13 +107,46 @@
     <section class="section" aria-label="可処分所得シミュレータ">
       <h2 class="section__title">可処分所得って、なに？</h2>
       <p>可処分所得は、給料から税金や社会保険料を引いて、実際に自由に使えるお金のことです。物価が上がると、同じ給料でも使えるお金は目減りします。クーポンで浮いた分は、そのまま手元に残る「＋」になります。</p>
-      <p><b>どのくらいトクになる？シミュレータ</b>（仮クーポンの組み合わせ例）</p>
-      <label>外食・買い物の回数（月）<input id="simCount" type="number" value="8" min="0" max="100" style="width:5em"></label>
-      <label>1回あたりの平均割引（円）<input id="simDiscount" type="number" value="300" min="0" step="50" style="width:6em"></label>
-      <label>年数<select id="simYears"><option value="1">1年</option><option value="3">3年</option><option value="5">5年</option><option value="10">10年</option></select></label>
-      <p id="simResult" style="font-weight:700"></p><canvas id="simChart" width="640" height="260" style="width:100%;max-width:640px;background:#fff;border:1px solid #ddd;border-radius:8px"></canvas>
+      <p><b>どのくらいトクになる？シミュレータ</b>（仮クーポンを最大10個まで組み合わせ）</p>
+      <div id="simRows"></div>
+      <button type="button" id="simAdd">＋ クーポンを追加</button>
+      <label>年数<select id="simYears"><option value="1">1年</option><option value="3">3年</option><option value="5" selected>5年</option><option value="10">10年</option></select></label>
+      <p id="simResult" style="font-weight:700"></p>
+      <canvas id="simChart" width="640" height="280" style="width:100%;max-width:640px;background:#fff;border:1px solid #ddd;border-radius:8px"></canvas>
       <script>
-      (function(){function calc(){var c=+document.getElementById('simCount').value||0,d=+document.getElementById('simDiscount').value||0,y=+document.getElementById('simYears').value||1;var m=c*d;document.getElementById('simResult').textContent='月 '+m.toLocaleString()+'円、年 '+(m*12).toLocaleString()+'円、'+y+'年で '+(m*12*y).toLocaleString()+'円がテモトに＋になります。';var cv=document.getElementById('simChart'),ctx=cv.getContext('2d');ctx.clearRect(0,0,640,260);var months=y*12,max=m*months||1;ctx.strokeStyle='#1e4a3b';ctx.lineWidth=3;ctx.beginPath();for(var i=0;i<=months;i++){var x=40+i/months*560,yy=220-(m*i)/max*180;i?ctx.lineTo(x,yy):ctx.moveTo(x,yy);}ctx.stroke();ctx.fillStyle='rgba(30,74,59,0.15)';ctx.lineTo(600,220);ctx.lineTo(40,220);ctx.closePath();ctx.fill();ctx.fillStyle='#c0392b';ctx.beginPath();ctx.arc(600,220-(max)/max*180,5,0,7);ctx.fill();ctx.fillStyle='#333';ctx.font='14px sans-serif';ctx.fillText('累計 '+(max).toLocaleString()+'円',470,30);ctx.fillText('0年',40,245);ctx.fillText(y+'年',580,245);}['simCount','simDiscount','simYears'].forEach(function(id){document.getElementById(id).addEventListener('input',calc);document.getElementById(id).addEventListener('change',calc);});calc();})();
+      (function(){
+      var rowsEl=document.getElementById('simRows');
+      function addRow(amount,times){
+        if(rowsEl.children.length>=10)return;
+        var div=document.createElement('div');
+        div.innerHTML='クーポン <label>割引額（円）<input type="number" class="simAmt" value="'+amount+'" min="0" step="50" style="width:6em"></label> <label>年回数<input type="number" class="simTimes" value="'+times+'" min="0" max="365" style="width:5em"></label> <button type="button" class="simDel">削除</button>';
+        div.querySelector('.simDel').onclick=function(){div.remove();calc();};
+        div.querySelectorAll('input').forEach(function(i){i.addEventListener('input',calc);});
+        rowsEl.appendChild(div);
+      }
+      function calc(){
+        var annual=0;
+        rowsEl.querySelectorAll('div').forEach(function(d){annual+=(+d.querySelector('.simAmt').value||0)*(+d.querySelector('.simTimes').value||0);});
+        var y=+document.getElementById('simYears').value||1,total=annual*y;
+        document.getElementById('simResult').textContent='年 '+annual.toLocaleString()+'円、'+y+'年で '+total.toLocaleString()+'円がテモトに＋になります（何もしない場合との差）。';
+        var cv=document.getElementById('simChart'),ctx=cv.getContext('2d');ctx.clearRect(0,0,640,280);
+        var max=total||1;
+        // 何もしない場合（横ばい0）
+        ctx.strokeStyle='#999';ctx.lineWidth=2;ctx.setLineDash([6,4]);ctx.beginPath();ctx.moveTo(50,230);ctx.lineTo(590,230);ctx.stroke();ctx.setLineDash([]);
+        ctx.fillStyle='#666';ctx.font='13px sans-serif';ctx.fillText('何もしない場合 0円',50,252);
+        // クーポン活用
+        ctx.strokeStyle='#1e4a3b';ctx.lineWidth=3;ctx.beginPath();
+        for(var i=0;i<=y*12;i++){var x=50+i/(y*12)*540,yy=230-(annual/12*i)/max*190;i?ctx.lineTo(x,yy):ctx.moveTo(x,yy);}
+        ctx.stroke();
+        ctx.lineTo(590,230);ctx.lineTo(50,230);ctx.closePath();ctx.fillStyle='rgba(30,74,59,0.15)';ctx.fill();
+        ctx.fillStyle='#c0392b';ctx.beginPath();ctx.arc(590,40,5,0,7);ctx.fill();
+        ctx.fillStyle='#333';ctx.font='bold 14px sans-serif';ctx.fillText('活用した場合 累計 '+total.toLocaleString()+'円',380,28);
+        ctx.font='13px sans-serif';ctx.fillText('0年',50,270);ctx.fillText(y+'年',560,270);
+      }
+      document.getElementById('simAdd').onclick=function(){addRow(300,12);calc();};
+      document.getElementById('simYears').addEventListener('change',calc);
+      addRow(500,24);addRow(300,12);addRow(1000,6);calc();
+      })();
       </script>
     </section>
     <section class="section" aria-label="LINE登録">
