@@ -40,7 +40,7 @@
         </h2>
         <p class="hero__lead">
           いつものお店で、ちょっといいことを。<br>
-          浮いたぶんは<strong>あなたの手元にプラスで残ります</strong>。
+          浮いたぶんは<strong>あなたの手元にプラスで残ります</strong>。<br>みんなでジモトを盛り上げよう（ジモトク）。活用して、テモト＋になろう。
         </p>
 
         <ol class="steps" aria-label="使い方">
@@ -79,7 +79,7 @@
       <label class="filter">
         <span class="filter__label">ジャンル</span>
         <select id="genreFilter" class="filter__select">
-          <option value="">すべて</option><option value="居酒屋">居酒屋</option><option value="ラーメン・麺類">ラーメン・麺類</option><option value="定食・食堂">定食・食堂</option><option value="カフェ">カフェ</option><option value="スイーツ・パン">スイーツ・パン</option><option value="焼肉・肉料理">焼肉・肉料理</option><option value="和食・寿司">和食・寿司</option><option value="洋食・イタリアン">洋食・イタリアン</option><option value="中華">中華</option><option value="美容室・理容">美容室・理容</option><option value="ネイル・エステ">ネイル・エステ</option><option value="スポーツ・ジム">スポーツ・ジム</option><option value="レジャー・体験">レジャー・体験</option><option value="小売・雑貨">小売・雑貨</option><option value="健康・リラクゼーション">健康・リラクゼーション</option><option value="サービス">サービス</option><option value="その他">その他</option>
+          <option value="">すべて</option><option value="居酒屋">居酒屋</option><option value="ラーメン・麺類">ラーメン・麺類</option><option value="カフェ">カフェ</option><option value="スイーツ・パン">スイーツ・パン</option><option value="定食・食堂">定食・食堂</option><option value="焼肉・肉料理">焼肉・肉料理</option><option value="美容室・理容">美容室・理容</option><option value="和食・寿司">和食・寿司</option><option value="洋食・イタリアン">洋食・イタリアン</option><option value="中華">中華</option><option value="スポーツ・ジム">スポーツ・ジム</option><option value="ネイル・エステ">ネイル・エステ</option><option value="レジャー・体験">レジャー・体験</option><option value="小売・雑貨">小売・雑貨</option><option value="健康・リラクゼーション">健康・リラクゼーション</option><option value="サービス">サービス</option><option value="その他">その他</option>
         </select>
       </label>
     </section>
@@ -103,6 +103,18 @@
       <h2 id="errorTitle" class="error-view__title"></h2>
       <p id="errorText" class="error-view__text"></p>
       <button id="retryButton" type="button" class="btn btn--primary">再試行</button>
+    </section>
+    <section class="section" aria-label="可処分所得シミュレータ">
+      <h2 class="section__title">可処分所得って、なに？</h2>
+      <p>可処分所得は、給料から税金や社会保険料を引いて、実際に自由に使えるお金のことです。物価が上がると、同じ給料でも使えるお金は目減りします。クーポンで浮いた分は、そのまま手元に残る「＋」になります。</p>
+      <p><b>どのくらいトクになる？シミュレータ</b>（仮クーポンの組み合わせ例）</p>
+      <label>外食・買い物の回数（月）<input id="simCount" type="number" value="8" min="0" max="100" style="width:5em"></label>
+      <label>1回あたりの平均割引（円）<input id="simDiscount" type="number" value="300" min="0" step="50" style="width:6em"></label>
+      <label>年数<select id="simYears"><option value="1">1年</option><option value="3">3年</option><option value="5">5年</option><option value="10">10年</option></select></label>
+      <p id="simResult" style="font-weight:700"></p>
+      <script>
+      (function(){function calc(){var c=+document.getElementById('simCount').value||0,d=+document.getElementById('simDiscount').value||0,y=+document.getElementById('simYears').value||1;var m=c*d;document.getElementById('simResult').textContent='月 '+m.toLocaleString()+'円、年 '+(m*12).toLocaleString()+'円、'+y+'年で '+(m*12*y).toLocaleString()+'円がテモトに＋になります。';}['simCount','simDiscount','simYears'].forEach(function(id){document.getElementById(id).addEventListener('input',calc);document.getElementById(id).addEventListener('change',calc);});calc();})();
+      </script>
     </section>
     <section class="section" aria-label="LINE登録">
       <h2 class="section__title">無料で登録して待つだけ</h2>
