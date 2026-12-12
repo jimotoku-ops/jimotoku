@@ -284,8 +284,10 @@ function buildFilters() {
 }
 
 function fillSelect(select, values, current) {
-  select.replaceChildren(el('option', { value: '' }, 'すべて'), ...values.map((v) => el('option', { value: v }, v)));
-  select.value = values.includes(current) ? current : '';
+  const existing = [...select.options].map((o) => o.value).filter(Boolean);
+  const merged = uniq([...existing, ...values]);
+  select.replaceChildren(el('option', { value: '' }, 'すべて'), ...merged.map((v) => el('option', { value: v }, v)));
+  select.value = merged.includes(current) ? current : '';
 }
 
 function matchFilter(c) {
